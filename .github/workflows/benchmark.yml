@@ -73,17 +73,17 @@ jobs:
         id: baseline
         run: |
           # Keep in sync with the BaselineVersion default in the NuGet benchmark fsproj.
-          # The latest NuGet version is used only when it shares that pin's API major:
-          # a different major means a different public API, and the baseline project's
-          # Benchmarks.fs must be migrated before the pin can move.
-          pinned='9.0.0'
+          # The latest NuGet version is used only when it shares that pin's major version:
+          # a new major can change the public API, so check that the baseline project's
+          # Benchmarks.fs still builds against it before moving the pin.
+          pinned='10.0.0'
           latest=$(curl -fsSL https://api.nuget.org/v3-flatcontainer/serilog.sinks.grafana.loki/index.json | jq -r '.versions | last')
           if [ "${latest%%.*}" = "${pinned%%.*}" ]; then
             version="$latest"
             note='latest on NuGet'
           else
             version="$pinned"
-            note="pinned; latest on NuGet is $latest, whose API major differs - migrate the baseline benchmark project to move the pin"
+            note="pinned; latest on NuGet is $latest, a different major version - check that the baseline benchmark project builds against it, then move the pin"
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           echo "note=$note" >> "$GITHUB_OUTPUT"

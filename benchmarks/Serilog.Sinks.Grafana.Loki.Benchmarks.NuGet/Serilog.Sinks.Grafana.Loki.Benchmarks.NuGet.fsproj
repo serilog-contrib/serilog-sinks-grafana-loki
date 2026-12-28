@@ -13,9 +13,9 @@
         <DisableImplicitFSharpCoreReference>true</DisableImplicitFSharpCoreReference>
         <!-- The published-package version this baseline compiles against. CI overrides it
              (-p:BaselineVersion=…) with the latest version on NuGet of the same major;
-             a different major means a different public API and needs this project's
-             Benchmarks.fs updated to match before bumping the default. -->
-        <BaselineVersion Condition="'$(BaselineVersion)' == ''">9.0.0</BaselineVersion>
+             a new major can change the public API, so check that Benchmarks.fs still
+             builds against it before moving the default. -->
+        <BaselineVersion Condition="'$(BaselineVersion)' == ''">10.0.0</BaselineVersion>
     </PropertyGroup>
 
     <ItemGroup>
