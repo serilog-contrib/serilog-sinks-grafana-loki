@@ -3,13 +3,13 @@
   "isRoot": true,
   "tools": {
     "fantomas": {
-      "version": "8.1.1",
+      "version": "8.1.4",
       "commands": [
         "fantomas"
       ]
     },
     "husky": {
-      "version": "0.9.1",
+      "version": "0.9.2",
       "commands": [
         "husky"
       ]
