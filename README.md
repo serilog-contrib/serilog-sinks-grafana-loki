@@ -467,7 +467,8 @@ Serilog.Debugging.SelfLog.Enable(Console.Error);
 
 ## Migrating from V9
 
-V10 keeps the V9 public API, so no code or configuration changes are needed. What changed:
+V10 keeps the V9 public API, so your sink setup and configuration stay the same. Projects that target .NET 8 or .NET 9
+must move to .NET 10 or later first, or stay on the 9.x package. What changed:
 
 | Area | V9 | V10 |
 |---|---|---|
