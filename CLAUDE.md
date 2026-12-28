@@ -77,5 +77,5 @@ Local Loki + Grafana for manual testing: `docker compose up -d loki` (Loki on :3
 - The library sets `DisableImplicitFSharpCoreReference` and references `FSharp.Core` as an explicit NuGet package — required so FSharp.Core flows transitively to C# consumers. Don't remove either side.
 - Packaging: strong-named, embedded PDB + SourceLink (`DebugType=embedded`), deterministic in CI.
 - Formatting: 4-space indent, LF, BOM-less UTF-8, `insert_final_newline = false`; F# uses Fantomas with `fsharp_multiline_bracket_style = aligned` and `max_line_length = 120`.
-- `build.fsx` disables MSBuild's internal binlog (`noBinLog`) — FAKE 6.1.4 can't parse .NET 10's binlog v25; keep the workaround on new MSBuild-backed targets.
+- `build.fsx` disables MSBuild's internal binlog (`noBinLog`) — FAKE 6.2.0 only parses binlogs up to v16 and .NET 11 writes v28; keep the workaround on new MSBuild-backed targets.
 - CI (`.github/workflows/ci.yaml`) runs build/unit/integration on ubuntu-latest (Docker preinstalled); least-privilege `permissions:` blocks are deliberate on all workflows.

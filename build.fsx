@@ -3,9 +3,9 @@
 // Targets: Clean | Restore | Build | Test | IntegrationTest | Pack | Benchmark | Push | Default (default)
 // Example: dotnet fsi build.fsx -- --target Pack
 
-#r "nuget: Fake.Core.Target,   6.1.4"
-#r "nuget: Fake.DotNet.Cli,    6.1.4"
-#r "nuget: Fake.IO.FileSystem, 6.1.4"
+#r "nuget: Fake.Core.Target,   6.2.0"
+#r "nuget: Fake.DotNet.Cli,    6.2.0"
+#r "nuget: Fake.IO.FileSystem, 6.2.0"
 
 open Fake.Core
 open Fake.DotNet
@@ -47,9 +47,9 @@ let benchmarks =
 
 let releaseCfg = DotNet.BuildConfiguration.Release
 
-// FAKE 6.1.4 parses the MSBuild binary log for error extraction, but .NET 10 SDK
-// writes binlog format v25 while FAKE only supports up to v16. Disable the internal
-// binlog on all MSBuild-backed operations to avoid the version mismatch.
+// FAKE 6.2.0 parses the MSBuild binary log for error extraction, but only supports
+// formats up to v16, while the .NET 11 SDK writes v28. Disable the internal binlog
+// on all MSBuild-backed operations to avoid the version mismatch.
 let noBinLog (o: MSBuild.CliArguments) = { o with DisableInternalBinLog = true }
 
 // ── Targets ───────────────────────────────────────────────────────────────────
