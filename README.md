@@ -34,6 +34,7 @@ Glory to Ukraine! 🇺🇦
 - [Structured metadata](#structured-metadata)
 - [JSON formatting and custom formatters](#json-formatting-and-custom-formatters)
 - [Batching and delivery](#batching-and-delivery)
+- [Migrating from V9](#migrating-from-v9)
 - [Migrating from V8](#migrating-from-v8)
 - [Samples](#samples)
 - [Inspiration and Credits](#inspiration-and-credits)
@@ -68,7 +69,7 @@ See [Migrating from V8](#migrating-from-v8) for the full list of breaking change
 
 ## Requirements
 
-- **.NET:** `net8.0`, `net9.0`, or `net10.0` (earlier target frameworks are EOL and no longer supported).
+- **.NET:** `net10.0` or `net11.0`. On .NET 8 or .NET 9, stay on the 9.x package.
 - **Serilog:** `4.3.1` or later.
 - **Transitive dependency:** `FSharp.Core` is pulled in automatically. No other sink packages are required.
 
@@ -463,6 +464,17 @@ batches:
 ```csharp
 Serilog.Debugging.SelfLog.Enable(Console.Error);
 ```
+
+## Migrating from V9
+
+V10 keeps the V9 public API, so your sink setup and configuration stay the same. Projects that target .NET 8 or .NET 9
+must move to .NET 10 or later first, or stay on the 9.x package. What changed:
+
+| Area | V9 | V10 |
+|---|---|---|
+| Target frameworks | `net8.0`, `net9.0`, `net10.0` | `net10.0`, `net11.0` |
+
+.NET 8 and .NET 9 reached end of support in November 2026.
 
 ## Migrating from V8
 

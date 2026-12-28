@@ -52,7 +52,8 @@ projects, so every side measures byte-for-byte identical inputs.
 > Lower is better; **bold** marks the best in each row.
 > V8 8.3.2 and YetAnother 4.0.5 are fixed NuGet packages, so their numbers are stable
 > references; the V9 column was the source build at the v9.0.0 release. (Re-running
-> `dotnet fsi build.fsx -- --target Benchmark` today compares the current baseline instead.)
+> `dotnet fsi build.fsx -- --target Benchmark` today compares the current baseline
+> instead, on .NET 10, so its numbers are not comparable with these.)
 
 ### End-to-end sink — Allocated (MB/op)
 
@@ -147,7 +148,7 @@ To run a single suite directly:
 dotnet run -c Release --project benchmarks/Serilog.Sinks.Grafana.Loki.Benchmarks.Current
 ```
 
-Reports land in each project's `bin/Release/net8.0/BenchmarkDotNet.Artifacts/results/`
+Reports land in each project's `bin/Release/net10.0/BenchmarkDotNet.Artifacts/results/`
 (GitHub markdown + brief JSON; the JSON feeds `compare-results.fsx`).
 
 ### In CI

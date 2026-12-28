@@ -8,14 +8,14 @@ body:
     id: sink-version
     attributes:
       label: Which version of Serilog.Sinks.Grafana.Loki are you using?
-      placeholder: v9.0.0
+      placeholder: v10.0.0
     validations:
       required: true
   - type: input
     id: net-version
     attributes:
       label: Which version of .NET are you using?
-      placeholder: net8.0
+      placeholder: net10.0
     validations:
       required: true
   - type: textarea

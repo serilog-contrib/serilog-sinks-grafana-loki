@@ -14,8 +14,10 @@
 
     <ItemGroup Label="Runtime">
         <!-- Required so C# projects that reference the F# library find FSharp.Core at runtime.
-             FSharp.Core lives in the SDK only, not in any shared runtime framework. -->
-        <PackageVersion Include="FSharp.Core" Version="11.0.101"/>
+             FSharp.Core lives in the SDK only, not in any shared runtime framework.
+             Stay on 10.x while net10.0 is a target: F# apps built with the .NET 10 SDK reference
+             10.x implicitly, and a higher minimum here makes them crash at startup. -->
+        <PackageVersion Include="FSharp.Core" Version="10.1.301"/>
     </ItemGroup>
 
     <ItemGroup Label="Analyzers">
