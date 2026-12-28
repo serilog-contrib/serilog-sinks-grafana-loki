@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFrameworks>net8.0;net9.0;net10.0</TargetFrameworks>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
         <!-- Disable the F# SDK's implicit FSharp.Core reference so we can add it as
              an explicit NuGet PackageReference. This makes FSharp.Core copy-local and
              ensures it flows as a transitive dependency to C# consumers — without this,

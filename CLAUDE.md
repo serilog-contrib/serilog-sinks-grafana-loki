@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A Serilog sink that ships log events to Grafana Loki. V9 is a ground-up **F#** rewrite (`src/`) exposing a **C#-idiomatic public API**. Multi-targets `net8.0`/`net9.0`/`net10.0`, depends only on `Serilog` (4.3.1+) and `FSharp.Core`.
+A Serilog sink that ships log events to Grafana Loki. V9 is a ground-up **F#** rewrite (`src/`) exposing a **C#-idiomatic public API**. Multi-targets `net10.0`/`net11.0`, depends only on `Serilog` (4.3.1+) and `FSharp.Core`.
 
 ## Commands
 
@@ -24,7 +24,7 @@ Direct `dotnet` equivalents (Release is what CI uses):
 dotnet build Serilog.Sinks.Grafana.Loki.slnx -c Release
 dotnet test tests/Serilog.Sinks.Grafana.Loki.UnitTests -c Release
 dotnet test tests/Serilog.Sinks.Grafana.Loki.UnitTests --filter "FullyQualifiedName~WireFormat"   # single test/class
-dotnet test tests/Serilog.Sinks.Grafana.Loki.UnitTests -f net10.0                                 # single TFM (unit tests run on all 3)
+dotnet test tests/Serilog.Sinks.Grafana.Loki.UnitTests -f net11.0                                 # single TFM (unit tests run on both)
 ```
 
 Formatting — Fantomas (local dotnet tool, config in `.editorconfig`):
@@ -65,15 +65,15 @@ Local Loki + Grafana for manual testing: `docker compose up -d loki` (Loki on :3
 
 ### Tests
 
-- **Unit tests** (`tests/...UnitTests`, xUnit + **Unquote** `test <@ ... @>` assertions, all 3 TFMs): wire-format tests assert on exact serialized JSON captured via fake handlers/loopback; `AppSettingsBindingTests` builds a logger from JSON config to pin the appsettings contract; `ExtensionDefaultsTests` guards default-value drift.
-- **Integration tests** (`tests/...IntegrationTests`, net10.0 only): Testcontainers spins up a real Loki and queries pushed entries back. Fail fast without Docker — no skip logic. Not part of the FAKE `Default` chain.
+- **Unit tests** (`tests/...UnitTests`, xUnit + **Unquote** `test <@ ... @>` assertions, both TFMs): wire-format tests assert on exact serialized JSON captured via fake handlers/loopback; `AppSettingsBindingTests` builds a logger from JSON config to pin the appsettings contract; `ExtensionDefaultsTests` guards default-value drift.
+- **Integration tests** (`tests/...IntegrationTests`, net11.0 only): Testcontainers spins up a real Loki and queries pushed entries back. Fail fast without Docker — no skip logic. Not part of the FAKE `Default` chain.
 - **Benchmarks** (`benchmarks/`): three BenchmarkDotNet executables — `Current` = this source (ProjectReference), `NuGet` = the published baseline (pin via `BaselineVersion`/`VersionOverride`, default 9.0.0; CI moves it to the latest same-major release), and `YetAnother` (third-party yardstick) — sharing sources from `benchmarks/Shared/`. Deliberately **not in the .slnx** (each pins a conflicting Serilog/sink closure with the same assembly name). `Allocated` is the deterministic CI regression signal; `Mean` is noisy. `compare-results.fsx` diffs two result dirs (used by `.github/workflows/benchmark.yml` for PR comparisons against the latest NuGet version).
 
 ## Conventions and gotchas
 
 - **`TreatWarningsAsErrors` + `WarnLevel` 5** apply repo-wide (`Directory.Build.props`).
 - **Central Package Management** (`Directory.Packages.props`): no `Version=` on `PackageReference`s. The only sanctioned exception is `VersionOverride` in the benchmark baseline projects.
-- **Versioning is MinVer** from git tags (`v` prefix, e.g. `v9.0.0`) — never hand-edit a `<Version>`. CI checkout needs `fetch-depth: 0`.
+- **Versioning is MinVer** from git tags (`v` prefix, e.g. `v9.0.0`) — never hand-edit a `<Version>`. `MinVerMinimumMajorMinor` is a floor for untagged builds; raise it when starting the next major. CI checkout needs `fetch-depth: 0`.
 - The library sets `DisableImplicitFSharpCoreReference` and references `FSharp.Core` as an explicit NuGet package — required so FSharp.Core flows transitively to C# consumers. Don't remove either side.
 - Packaging: strong-named, embedded PDB + SourceLink (`DebugType=embedded`), deterministic in CI.
 - Formatting: 4-space indent, LF, BOM-less UTF-8, `insert_final_newline = false`; F# uses Fantomas with `fsharp_multiline_bracket_style = aligned` and `max_line_length = 120`.

@@ -34,6 +34,7 @@ Glory to Ukraine! 🇺🇦
 - [Structured metadata](#structured-metadata)
 - [JSON formatting and custom formatters](#json-formatting-and-custom-formatters)
 - [Batching and delivery](#batching-and-delivery)
+- [Migrating from V9](#migrating-from-v9)
 - [Migrating from V8](#migrating-from-v8)
 - [Samples](#samples)
 - [Inspiration and Credits](#inspiration-and-credits)
@@ -68,9 +69,10 @@ See [Migrating from V8](#migrating-from-v8) for the full list of breaking change
 
 ## Requirements
 
-- **.NET:** `net8.0`, `net9.0`, or `net10.0` (earlier target frameworks are EOL and no longer supported).
+- **.NET:** `net10.0` or `net11.0`. On .NET 8 or .NET 9, stay on the 9.x package.
 - **Serilog:** `4.3.1` or later.
-- **Transitive dependency:** `FSharp.Core` is pulled in automatically. No other sink packages are required.
+- **Transitive dependency:** `FSharp.Core` is pulled in automatically. No other sink packages are required. F# projects
+  built with the .NET 10 SDK need [one extra line](#migrating-from-v9).
 
 ## Features
 
@@ -462,6 +464,25 @@ batches:
 
 ```csharp
 Serilog.Debugging.SelfLog.Enable(Console.Error);
+```
+
+## Migrating from V9
+
+V10 keeps the V9 public API, so C# projects need no code or configuration changes. What changed:
+
+| Area | V9 | V10 |
+|---|---|---|
+| Target frameworks | `net8.0`, `net9.0`, `net10.0` | `net10.0`, `net11.0` |
+| `FSharp.Core` (transitive) | 10.1.300 or later | 11.0.101 or later |
+
+.NET 8 and .NET 9 reached end of support in November 2026.
+
+**F# projects built with the .NET 10 SDK** must raise `FSharp.Core` themselves. The SDK references 10.x implicitly, which
+overrides the version the sink needs: the build only warns (`NU1605`), and the app then fails at startup with a
+`FileNotFoundException` for `FSharp.Core`. Add this to the project file:
+
+```xml
+<PackageReference Update="FSharp.Core" Version="11.0.101" />
 ```
 
 ## Migrating from V8

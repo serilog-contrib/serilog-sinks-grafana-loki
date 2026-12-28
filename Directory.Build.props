@@ -4,6 +4,7 @@
         <Authors>Mykhailo Shevchuk, Contributors</Authors>
         <CheckEolTargetFramework>false</CheckEolTargetFramework>
         <Copyright>Copyright (c) 2020-2026 Mykhailo Shevchuk &amp; Contributors</Copyright>
+        <MinVerMinimumMajorMinor>10.0</MinVerMinimumMajorMinor>
         <MinVerTagPrefix>v</MinVerTagPrefix>
         <SignAssembly>true</SignAssembly>
 

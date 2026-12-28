@@ -59,9 +59,8 @@ jobs:
         uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
-            8.x
-            9.x
             10.x
+            11.x
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -115,9 +114,9 @@ jobs:
           BASELINE_VERSION: ${{ steps.baseline.outputs.version }}
           BASELINE_NOTE: ${{ steps.baseline.outputs.note }}
         run: |
-          nuget="benchmarks/Serilog.Sinks.Grafana.Loki.Benchmarks.NuGet/bin/Release/net8.0/BenchmarkDotNet.Artifacts"
-          current="benchmarks/Serilog.Sinks.Grafana.Loki.Benchmarks.Current/bin/Release/net8.0/BenchmarkDotNet.Artifacts"
-          ya="benchmarks/Serilog.Sinks.Grafana.Loki.Benchmarks.YetAnother/bin/Release/net8.0/BenchmarkDotNet.Artifacts"
+          nuget="benchmarks/Serilog.Sinks.Grafana.Loki.Benchmarks.NuGet/bin/Release/net10.0/BenchmarkDotNet.Artifacts"
+          current="benchmarks/Serilog.Sinks.Grafana.Loki.Benchmarks.Current/bin/Release/net10.0/BenchmarkDotNet.Artifacts"
+          ya="benchmarks/Serilog.Sinks.Grafana.Loki.Benchmarks.YetAnother/bin/Release/net10.0/BenchmarkDotNet.Artifacts"
 
           {
             echo '## Benchmark comparison'

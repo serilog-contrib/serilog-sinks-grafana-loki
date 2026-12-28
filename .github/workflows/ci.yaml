@@ -43,9 +43,8 @@ jobs:
         uses: actions/setup-dotnet@v6.1.0
         with:
           dotnet-version: |
-            8.x
-            9.x
             10.x
+            11.x
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -82,7 +81,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 10.x
+          dotnet-version: 11.x
 
       - name: Cache NuGet packages
         uses: actions/cache@v6
@@ -108,7 +107,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6.1.0
         with:
-          dotnet-version: 10.x
+          dotnet-version: 11.x
 
       - name: Pack & Push
         run: dotnet fsi build.fsx -- --target Push
