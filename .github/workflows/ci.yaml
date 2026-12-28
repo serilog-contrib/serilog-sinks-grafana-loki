@@ -11,7 +11,7 @@ on:
   pull_request:
   workflow_dispatch:
 
-# The workflow only reads the repo; publishing uses the NUGET_API_KEY secret, not the token.
+# The workflow only reads the repo; the publish job additionally gets an OIDC token for NuGet.
 permissions:
   contents: read
 
@@ -101,6 +101,10 @@ jobs:
     needs: [ build, integration ]
     if: github.event_name == 'release' && github.event.action == 'published'
     timeout-minutes: 15
+    # A job-level block replaces the workflow-level one, so contents: read is repeated for checkout.
+    permissions:
+      contents: read
+      id-token: write
     steps:
       - uses: actions/checkout@v7
         with:
@@ -111,7 +115,15 @@ jobs:
         with:
           dotnet-version: 11.x
 
+      # Trusted publishing: nuget.org swaps the OIDC token for an API key valid for one hour. The policy
+      # there names this repo and this file (ci.yaml), so renaming the file breaks publishing.
+      - name: NuGet login
+        id: login
+        uses: NuGet/login@v1.2.0
+        with:
+          user: Myte
+
       - name: Pack & Push
         run: dotnet fsi build.fsx -- --target Push
         env:
-          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+          NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
