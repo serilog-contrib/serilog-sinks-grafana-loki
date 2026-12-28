@@ -58,7 +58,7 @@ Local Loki + Grafana for manual testing: `docker compose up -d loki` (Loki on :3
 ### Design rules
 
 - **Immutable pipeline**: never mutate a `LogEvent` (the V8 mutable pipeline was the root cause of several long-standing bugs). Labels are derived from a read-only view; promoted properties stay in the body.
-- **Functional-first internals, OOP surface**: internals use modules/DUs/inline functions; everything public must be natural to call from C# (classes, interfaces, `[<Extension>]` methods, null-tolerant — guard inputs with `isNull`, including `box`-coercion for records).
+- **Functional-first internals, OOP surface**: internals use modules/DUs/inline functions; everything public must be natural to call from C# (classes, interfaces, `[<Extension>]` methods, null-tolerant). The library has `<Nullable>enable</Nullable>`, which also gives C# callers null warnings: type whatever a caller may leave null as `T | null` and handle it with `match x with null -> …`. `[<AllowNullLiteral>]` types stay plain — F# already treats them as nullable; add `[<DisallowNull>]` where null is rejected.
 - **HttpClient ownership**: auth headers and the tenant header are applied only to a client the sink created; an injected `HttpClient` is never mutated (gzip/mTLS/retries are the caller's `DelegatingHandler` concern).
 - **Field routing**: `LokiFieldDestination` sends `TraceId`/`SpanId` to the body, structured metadata, or nowhere. Structured metadata (the optional 3rd element of a push entry) is emitted only when non-empty, so default output stays byte-identical and pre-3.0-Loki-safe.
 - Errors surface via Serilog's `SelfLog` and rethrow — no silent drops.

@@ -10,8 +10,6 @@
 
 namespace Serilog.Sinks.Grafana.Loki
 
-#nowarn "9" // NativePtr.stackalloc: stack scratch for timestamp formatting (no heap allocation)
-
 open System
 open System.Buffers
 open System.Buffers.Text
@@ -93,18 +91,20 @@ module internal Serialization =
         // the built-in formatter writes JSON bytes straight to bodyBuffer via the reused
         // bodyJsonWriter; any other ITextFormatter goes through Utf8TextWriter. Null here means
         // "custom formatter" — keeps the isinst + GetType() check out of the per-event loop.
-        let builtIn =
+        let builtIn: LokiJsonTextFormatter | null =
             match textFormatter with
             | :? LokiJsonTextFormatter as fmt when fmt.GetType() = typeof<LokiJsonTextFormatter> -> fmt
-            | _ -> Unchecked.defaultof<LokiJsonTextFormatter>
+            | _ -> null
 
         use jsonWriter = JsonWriterDefaults.createWriter buffers.Main
 
         // Reused stack scratch for the per-event Unix-nanosecond timestamp. Hoisted out of
         // the event loop so the localloc happens once per batch, not once per event. An
         // int64 renders to at most 20 ASCII bytes (19 digits + sign).
+        #nowarn 9 // unverifiable IL: the 20-byte span covers exactly the 20 bytes allocated
         let tsPtr = NativePtr.stackalloc<byte> 20
         let tsScratch = Span<byte>(NativePtr.toVoidPtr tsPtr, 20)
+        #warnon 9
 
         jsonWriter.WriteStartObject()
         jsonWriter.WritePropertyName(jStreams)
@@ -132,17 +132,16 @@ module internal Serialization =
                 Utf8Formatter.TryFormat(toUnixNanoseconds event.Timestamp, tsScratch, &tsLen)
                 |> ignore
 
-                jsonWriter.WriteStringValue(ReadOnlySpan<byte>(NativePtr.toVoidPtr tsPtr, tsLen))
+                jsonWriter.WriteStringValue(tsScratch.Slice(0, tsLen))
 
                 // Body: built-in fast path writes JSON straight to bodyBuffer (via the reused
                 // writer); a custom ITextFormatter writes text through Utf8TextWriter. Either way
                 // bodyBuffer then holds the UTF-8 body, which becomes the 2nd "values" element.
                 // Both writers are owned by buffers and reused across the batch — Utf8TextWriter
                 // carries no state, so clearing bodyBuffer below is the whole reset.
-                if not (obj.ReferenceEquals(builtIn, null)) then
-                    builtIn.FormatToBuffer(event, buffers.BodyWriter, buffers.MessageWriter)
-                else
-                    textFormatter.Format(event, buffers.BodyTextWriter)
+                match builtIn with
+                | null -> textFormatter.Format(event, buffers.BodyTextWriter)
+                | fmt -> fmt.FormatToBuffer(event, buffers.BodyWriter, buffers.MessageWriter)
 
                 // A formatter terminates the body the way a stream sink needs — Serilog's stock
                 // output templates render a trailing newline via {NewLine} or {Exception}. That is

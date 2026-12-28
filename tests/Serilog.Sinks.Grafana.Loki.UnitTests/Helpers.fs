@@ -53,3 +53,7 @@ let assertStringProp (name: string) (expected: string) (el: JsonElement) =
     match tryProp name el with
     | Some v -> v.GetString() = expected
     | None -> false
+
+/// An object whose ToString() returns null, which .NET allows.
+type NullToString() =
+    override _.ToString() = null

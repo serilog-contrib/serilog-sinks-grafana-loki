@@ -56,7 +56,7 @@ type LokiSinkOptions =
         Credentials: LokiCredentials
 
         /// Value for the X-Scope-OrgID multi-tenancy header. Leave null to omit.
-        Tenant: string
+        Tenant: string | null
 
         // ── OpenTelemetry ─────────────────────────────────────────────────────────
         /// Where to write the log event's ActivityTraceId (rendered as 'TraceId'):
@@ -87,7 +87,7 @@ type LokiSinkOptions =
         // ── Extension points ──────────────────────────────────────────────────────
         /// Per-event log body formatter. Defaults to LokiJsonTextFormatter.
         /// Null → use LokiJsonTextFormatter with TraceIdMode/SpanIdMode (Body) applied.
-        TextFormatter: ITextFormatter
+        TextFormatter: ITextFormatter | null
 
         /// Exception serializer. Null → use LokiExceptionFormatter.
         ExceptionFormatter: ILokiExceptionFormatter
@@ -95,12 +95,12 @@ type LokiSinkOptions =
         /// HttpClient used for all Loki requests.
         /// Null → the sink creates and owns its own client.
         /// Non-null → the sink never disposes the client; lifecycle is the caller's responsibility.
-        HttpClient: HttpClient
+        HttpClient: HttpClient | null
 
         /// Optional HttpMessageHandler for the sink's internally-created HttpClient.
         /// Use this to inject retry handlers, compression, or test fakes while keeping the
         /// sink responsible for auth and client lifetime. Ignored when HttpClient is non-null.
-        HttpMessageHandler: HttpMessageHandler
+        HttpMessageHandler: HttpMessageHandler | null
     }
 
     // ── Defaults — intrinsic member so it is visible to C# consumers ─────────────
@@ -125,7 +125,7 @@ type LokiSinkOptions =
             PropertiesAsLabels = [||]
             PropertiesAsStructuredMetadata = [||]
             HandleLogLevelAsLabel = true
-            Credentials = Unchecked.defaultof<LokiCredentials>
+            Credentials = null
             Tenant = null
             TraceIdMode = LokiFieldDestination.None
             SpanIdMode = LokiFieldDestination.None
@@ -134,8 +134,8 @@ type LokiSinkOptions =
             Period = TimeSpan.FromSeconds 1.0
             EagerlyEmitFirstEvent = true
             RetryTimeLimit = TimeSpan.FromMinutes 10.0
-            TextFormatter = Unchecked.defaultof<ITextFormatter>
-            ExceptionFormatter = Unchecked.defaultof<ILokiExceptionFormatter>
-            HttpClient = Unchecked.defaultof<HttpClient>
-            HttpMessageHandler = Unchecked.defaultof<HttpMessageHandler>
+            TextFormatter = null
+            ExceptionFormatter = null
+            HttpClient = null
+            HttpMessageHandler = null
         }

@@ -11,6 +11,7 @@
 namespace Serilog.Sinks.Grafana.Loki
 
 open System
+open System.Diagnostics.CodeAnalysis
 open System.Text.Json
 open Serilog.Events
 open Serilog.Formatting
@@ -19,7 +20,8 @@ open Serilog.Sinks.Grafana.Loki.Infrastructure
 /// Formats log events as a JSON object written to the Loki log entry body.
 /// Subclass and override Format or SanitizePropertyName to customize output.
 /// Exception serialization is delegated to ILokiExceptionFormatter.
-type LokiJsonTextFormatter(exceptionFormatter: ILokiExceptionFormatter, enrichTraceId: bool, enrichSpanId: bool) =
+type LokiJsonTextFormatter
+    ([<DisallowNull>] exceptionFormatter: ILokiExceptionFormatter, enrichTraceId: bool, enrichSpanId: bool) =
 
     // ── Statics — must precede constructors and member definitions in F# ──────
 
@@ -93,10 +95,9 @@ type LokiJsonTextFormatter(exceptionFormatter: ILokiExceptionFormatter, enrichTr
 
             for kvp in dv.Elements do
                 let key =
-                    if isNull kvp.Key.Value then
-                        "null"
-                    else
-                        kvp.Key.Value.ToString()
+                    match kvp.Key.Value with
+                    | null -> "null"
+                    | key -> defaultIfNull "" (key.ToString())
 
                 writer.WritePropertyName(key)
                 writeValue writer kvp.Value
@@ -110,7 +111,8 @@ type LokiJsonTextFormatter(exceptionFormatter: ILokiExceptionFormatter, enrichTr
 
     // ── Additional constructors ───────────────────────────────────────────────
 
-    new(exceptionFormatter: ILokiExceptionFormatter) = LokiJsonTextFormatter(exceptionFormatter, false, false)
+    new([<DisallowNull>] exceptionFormatter: ILokiExceptionFormatter) =
+        LokiJsonTextFormatter(exceptionFormatter, false, false)
 
     new() = LokiJsonTextFormatter(LokiExceptionFormatter(), false, false)
 
@@ -134,9 +136,11 @@ type LokiJsonTextFormatter(exceptionFormatter: ILokiExceptionFormatter, enrichTr
 
         jsonWriter.WriteString(pMessageTemplate, logEvent.MessageTemplate.Text)
 
-        if not (isNull logEvent.Exception) then
+        match logEvent.Exception with
+        | null -> ()
+        | ex ->
             jsonWriter.WritePropertyName(pException)
-            exceptionFormatter.Format(jsonWriter, logEvent.Exception)
+            exceptionFormatter.Format(jsonWriter, ex)
 
         if enrichTraceId then
             let t = logEvent.TraceId

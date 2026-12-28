@@ -30,8 +30,9 @@ type LoggerConfigurationLokiExtensions =
             invalidArg "uri" "Loki URI must not be null or empty."
 
         match Uri.TryCreate(uri, UriKind.Absolute) with
-        | false, _ -> invalidArg "uri" $"'{uri}' is not a valid absolute URI."
-        | true, u when u.Scheme <> "http" && u.Scheme <> "https" ->
+        | false, _
+        | _, null -> invalidArg "uri" $"'{uri}' is not a valid absolute URI."
+        | _, u when u.Scheme <> "http" && u.Scheme <> "https" ->
             invalidArg "uri" $"Loki URI scheme must be http or https, got '{u.Scheme}'."
         | _ -> ()
 
@@ -40,8 +41,11 @@ type LoggerConfigurationLokiExtensions =
     // (tenant IDs become storage path segments server-side). Fail fast like validateUri —
     // an invalid tenant would otherwise surface only as rejected batches in SelfLog, or as
     // logs silently landing under the wrong tenant.
-    static let validateTenant (tenant: string) =
-        if not (String.IsNullOrEmpty tenant) then
+    static let validateTenant (tenant: string | null) =
+        match tenant with
+        | null
+        | "" -> ()
+        | tenant ->
             if tenant = "." || tenant = ".." then
                 invalidArg "tenant" "Loki tenant ID must not be '.' or '..'."
 
@@ -80,7 +84,7 @@ type LoggerConfigurationLokiExtensions =
             )
 
         let sink = new LokiSink(options)
-        sinkConfig.Sink(sink, batchingOpts, level, Unchecked.defaultof<LoggingLevelSwitch>)
+        sinkConfig.Sink(sink, batchingOpts, level, null)
 
     /// <summary>
     /// Writes log events to Grafana Loki.
@@ -111,13 +115,13 @@ type LoggerConfigurationLokiExtensions =
             sinkConfig: LoggerSinkConfiguration,
             uri: string,
             // ── Labels ────────────────────────────────────────────────────────────
-            [<Optional; DefaultParameterValue(null: LokiLabel[])>] labels: LokiLabel[],
-            [<Optional; DefaultParameterValue(null: string[])>] propertiesAsLabels: string[],
-            [<Optional; DefaultParameterValue(null: string[])>] propertiesAsStructuredMetadata: string[],
+            [<Optional; DefaultParameterValue(null: LokiLabel[] | null)>] labels: LokiLabel[] | null,
+            [<Optional; DefaultParameterValue(null: string[] | null)>] propertiesAsLabels: string[] | null,
+            [<Optional; DefaultParameterValue(null: string[] | null)>] propertiesAsStructuredMetadata: string[] | null,
             [<Optional; DefaultParameterValue(true)>] handleLogLevelAsLabel: bool,
             // ── Auth / routing ────────────────────────────────────────────────────
             [<Optional; DefaultParameterValue(null: LokiCredentials)>] credentials: LokiCredentials,
-            [<Optional; DefaultParameterValue(null: string)>] tenant: string,
+            [<Optional; DefaultParameterValue(null: string | null)>] tenant: string | null,
             // ── OpenTelemetry ─────────────────────────────────────────────────────
             [<Optional; DefaultParameterValue(LokiFieldDestination.None)>] traceIdMode: LokiFieldDestination,
             [<Optional; DefaultParameterValue(LokiFieldDestination.None)>] spanIdMode: LokiFieldDestination,
@@ -133,11 +137,12 @@ type LoggerConfigurationLokiExtensions =
             // Omitted -> sink default (10 min).
             [<Optional; DefaultParameterValue(Nullable<TimeSpan>())>] retryTimeLimit: Nullable<TimeSpan>,
             // ── Extension points ──────────────────────────────────────────────────
-            [<Optional; DefaultParameterValue(null: ITextFormatter)>] textFormatter: ITextFormatter,
+            [<Optional; DefaultParameterValue(null: ITextFormatter | null)>] textFormatter: ITextFormatter | null,
             [<Optional; DefaultParameterValue(null: ILokiExceptionFormatter)>] exceptionFormatter:
                 ILokiExceptionFormatter,
-            [<Optional; DefaultParameterValue(null: HttpClient)>] httpClient: HttpClient,
-            [<Optional; DefaultParameterValue(null: HttpMessageHandler)>] httpMessageHandler: HttpMessageHandler,
+            [<Optional; DefaultParameterValue(null: HttpClient | null)>] httpClient: HttpClient | null,
+            [<Optional; DefaultParameterValue(null: HttpMessageHandler | null)>] httpMessageHandler:
+                HttpMessageHandler | null,
             // ── Level ─────────────────────────────────────────────────────────────
             [<Optional; DefaultParameterValue(LevelAlias.Minimum)>] restrictedToMinimumLevel: LogEventLevel
         ) =
@@ -145,17 +150,9 @@ type LoggerConfigurationLokiExtensions =
         let options =
             {
                 Uri = uri
-                Labels = if isNull labels then [||] else labels
-                PropertiesAsLabels =
-                    if isNull propertiesAsLabels then
-                        [||]
-                    else
-                        propertiesAsLabels
-                PropertiesAsStructuredMetadata =
-                    if isNull propertiesAsStructuredMetadata then
-                        [||]
-                    else
-                        propertiesAsStructuredMetadata
+                Labels = defaultIfNull [||] labels
+                PropertiesAsLabels = defaultIfNull [||] propertiesAsLabels
+                PropertiesAsStructuredMetadata = defaultIfNull [||] propertiesAsStructuredMetadata
                 HandleLogLevelAsLabel = handleLogLevelAsLabel
                 Credentials = credentials
                 Tenant = tenant

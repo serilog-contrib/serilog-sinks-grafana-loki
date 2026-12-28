@@ -18,6 +18,8 @@
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageReleaseNotes>For release notes, please see the change log on GitHub.</PackageReleaseNotes>
         <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- Checks null use in this project and ships the `| null` annotations to C# callers. -->
+        <Nullable>enable</Nullable>
 
         <!-- Symbols & SourceLink: embed the PDB (with its SourceLink map) in the assembly
              so symbols ship with the package — no symbol server needed, line numbers in
