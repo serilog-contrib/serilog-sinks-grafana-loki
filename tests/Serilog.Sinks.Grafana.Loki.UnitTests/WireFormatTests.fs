@@ -878,6 +878,26 @@ let ``body: null scalar value serialized as JSON null`` () : Task =
     }
 
 [<Fact>]
+let ``body: dictionary keys without text do not drop the batch`` () : Task =
+    task {
+        let handler, sink = makeSink id
+        use _ = sink
+
+        let dict =
+            DictionaryValue
+                [
+                    KeyValuePair(ScalarValue(null), ScalarValue(1) :> LogEventPropertyValue)
+                    KeyValuePair(ScalarValue(NullToString()), ScalarValue(2) :> LogEventPropertyValue)
+                ]
+
+        do! flush sink [ mkEventWithProp "dict" dict ]
+        use doc = handler.LastBodyJson
+        use body = bodyDoc (entry 0 (streamAt 0 doc))
+        let json = body.RootElement.GetProperty("dict").GetRawText()
+        test <@ json = """{"null":1,"":2}""" @>
+    }
+
+[<Fact>]
 let ``body: non-finite double serialized as string not dropped`` () : Task =
     // Without the IsFinite guard, Utf8JsonWriter throws JsonException on nan/infinity.
     task {

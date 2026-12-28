@@ -11,7 +11,6 @@
 namespace Serilog.Sinks.Grafana.Loki
 
 open System
-open System.Globalization
 open Serilog.Events
 
 /// Internal label-derivation pipeline.
@@ -49,12 +48,12 @@ module internal Labels =
     /// rendering with surrounding quotes stripped.
     let inline renderLabelValue (value: LogEventPropertyValue) =
         match value with
-        | :? ScalarValue as sv when not (isNull sv.Value) ->
-            // Use InvariantCulture so float/DateTime labels are locale-independent
-            // and stream keys are deterministic across machines.
+        | :? ScalarValue as sv ->
+            // `string` formats with InvariantCulture, so float/DateTime labels are
+            // locale-independent and stream keys are deterministic across machines.
             match sv.Value with
-            | :? IFormattable as f -> f.ToString(null, CultureInfo.InvariantCulture)
-            | v -> v.ToString()
+            | null -> "null"
+            | v -> string v
         | _ -> value.ToString().Trim('"')
 
     /// Unix epoch timestamp in nanoseconds as required by the Loki push API.

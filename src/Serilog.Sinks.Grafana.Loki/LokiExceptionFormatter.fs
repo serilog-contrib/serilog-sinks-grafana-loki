@@ -55,10 +55,12 @@ type LokiExceptionFormatter() =
                     LokiExceptionFormatter.Write(writer, inner, depth + 1)
 
                 writer.WriteEndArray()
-            | _ when not (isNull ex.InnerException) ->
-                writer.WritePropertyName(pInnerException)
-                LokiExceptionFormatter.Write(writer, ex.InnerException, depth + 1)
-            | _ -> ()
+            | _ ->
+                match ex.InnerException with
+                | null -> ()
+                | inner ->
+                    writer.WritePropertyName(pInnerException)
+                    LokiExceptionFormatter.Write(writer, inner, depth + 1)
 
         writer.WriteEndObject()
 

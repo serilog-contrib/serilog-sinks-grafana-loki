@@ -140,6 +140,13 @@ let ``buildLabelSet: numeric property name gets param prefix`` () =
     test <@ not (Map.containsKey "0" labels) @>
 
 [<Fact>]
+let ``buildLabelSet: null property value renders as null, a null ToString as empty`` () =
+    let reserved = buildReservedKeys noGlobals false
+    let event = mkInfo [ "a", null; "b", box (NullToString()) ]
+    let labels = buildLabelSet noGlobals reserved [| "a"; "b" |] false event
+    test <@ labels = Map [ "a", "null"; "b", "" ] @>
+
+[<Fact>]
 let ``buildLabelSet: missing property produces no label`` () =
     let reserved = buildReservedKeys noGlobals false
     let event = mkInfo [] // no properties at all

@@ -34,21 +34,14 @@ module internal Grouping =
     /// string, emit two stream objects with identical labels — Loki merges those by label set,
     /// so the payload is harmless, just marginally larger.
     type LabelEqualityComparer(handleLevel: bool, labelProps: string[]) =
-        do
-            if isNull labelProps then
-                nullArg (nameof labelProps)
-
         /// Builds a comparer for a label configuration, filtering `propertiesAsLabels` down to the
         /// names that actually contribute a label (reserved keys removed) — the precondition the
         /// instance constructor assumes. Constructing through this factory makes that precondition
         /// unforgeable and keeps it in lockstep with buildLabelSet via the shared isReservedLabelKey.
         static member ForLabels(handleLevel: bool, propertiesAsLabels: string[], reservedKeys: Set<string>) =
             let effective =
-                if isNull propertiesAsLabels then
-                    [||]
-                else
-                    propertiesAsLabels
-                    |> Array.filter (fun p -> not (isReservedLabelKey reservedKeys p))
+                propertiesAsLabels
+                |> Array.filter (fun p -> not (isReservedLabelKey reservedKeys p))
 
             LabelEqualityComparer(handleLevel, effective)
 
@@ -69,14 +62,14 @@ module internal Grouping =
 
                 h.ToHashCode()
 
-            member _.Equals(x: LogEvent, y: LogEvent) =
-                if obj.ReferenceEquals(x, y) then
-                    true
-                elif obj.ReferenceEquals(x, null) || obj.ReferenceEquals(y, null) then
-                    false
-                elif handleLevel && x.Level <> y.Level then
-                    false
-                else
+            member _.Equals(x: LogEvent | null, y: LogEvent | null) =
+                match x, y with
+                | null, null -> true
+                | null, _
+                | _, null -> false
+                | x, y when obj.ReferenceEquals(x, y) -> true
+                | x, y when handleLevel && x.Level <> y.Level -> false
+                | x, y ->
                     // Equal iff every label property is present-with-equal-value (or absent) in
                     // both. Explicit loop + single-TryGetValue matches keep this tuple/closure-free.
                     let mutable equal = true
