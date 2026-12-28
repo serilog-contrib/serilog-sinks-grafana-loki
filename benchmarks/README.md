@@ -4,7 +4,7 @@ BenchmarkDotNet suites comparing three Grafana Loki sinks:
 
 | Project | Package | Notes |
 |---|---|---|
-| `…Benchmarks.NuGet` | `Serilog.Sinks.Grafana.Loki` (NuGet, `BaselineVersion`, default **9.0.0**) | the published **baseline**; CI moves it to the latest same-major release on NuGet |
+| `…Benchmarks.NuGet` | `Serilog.Sinks.Grafana.Loki` (NuGet, `BaselineVersion`, default **10.0.0**) | the published **baseline**; CI moves it to the latest same-major release on NuGet |
 | `…Benchmarks.Current` | this repo (`../src`, `ProjectReference`) | the current **source**; streams JSON **bytes** through a pooled `Utf8JsonWriter` |
 | `…Benchmarks.YetAnother` | `Serilog.Sinks.Loki.YetAnother` **4.0.5** (NuGet) | third-party yardstick; Serilog 4.x, also a streaming "low-allocation" design |
 
@@ -155,7 +155,7 @@ Reports land in each project's `bin/Release/net10.0/BenchmarkDotNet.Artifacts/re
 
 `.github/workflows/benchmark.yml` compares **this source against the latest published
 NuGet package** (resolved at run time; falls back to the pinned baseline if the latest
-has a different API major):
+has a different major version):
 
 - **On PRs** touching `src/`, `benchmarks/` or `Directory.Packages.props`: runs the
   end-to-end sink group for both sides and posts a delta table to the run summary and
